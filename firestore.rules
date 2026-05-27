@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isSigma() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == 'sigma';
+    }
+
+    // 1. Users
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // 2. Chats (Groups & DMs)
+    match /chats/{chatId} {
+      allow read, create, update: if request.auth != null;
+      allow delete: if request.auth != null && isSigma();
+
+      match /messages/{msgId} {
+        allow read, write: if request.auth != null;
+      }
+    }
+
+    // 3. Collection Group Messages (For Notifications/Badges)
+    match /{path=**}/messages/{msgId} {
+      allow read: if request.auth != null;
+    }
+
+    // 4. Invites
+    match /invites/{inviteId} {
+      allow read, create, delete: if request.auth != null;
+    }
+
+    // 5. Game Sessions (Roblox Collab)
+    match /game_sessions/{sessionId} {
+      allow read, write, delete: if request.auth != null;
+    }
+
+    // 6. Calls (P2P Signaling)
+    match /calls/{callId} {
+      allow read, write, delete: if request.auth != null;
+      match /callerCandidates/{id} { allow read, write: if request.auth != null; }
+      match /receiverCandidates/{id} { allow read, write: if request.auth != null; }
+    }
+
+    // 6. Config
+    match /config/{document=**} {
+      allow read, write: if request.auth != null && isSigma();
+    }
+  }
+}

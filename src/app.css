@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --wired-item-selected-bg: rgba(0, 0, 0, 0.1);
+}
+
+body {
+  background-image: radial-gradient(#d33682 0.5px, transparent 0.5px), radial-gradient(#d33682 0.5px, #fdf6e3 0.5px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+}
+
+/* Custom scrollbar for sketch aesthetic */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #93a1a1;
+  border-radius: 4px;
+  border: 2px solid #fdf6e3;
+}
